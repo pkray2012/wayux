@@ -163,3 +163,24 @@ test('an error does not keep the headers that described the answer', async () =>
   assert.deepEqual(headers.getSetCookie(), ['a=1'])
   assert.equal(headers.get('x-id'), '7')
 })
+
+test('an error gets the standard title of its status, or "Error" for a status without one', async () => {
+  const cases = { locked: 423, not_acceptable: 406, legal: 451, not_implemented: 501, unknown: 499 }
+  const app = createApp({
+    routes: Object.entries(cases).map(([code, status]) =>
+      route.get(`/${code}`, { errors: { [code]: status } }, (c) => {
+        throw c.fail(code)
+      }),
+    ),
+  })
+  const titles: Record<string, string> = {}
+  for (const code of Object.keys(cases))
+    titles[code] = (await (await http(app, `/${code}`)).json()).title
+  assert.deepEqual(titles, {
+    locked: 'Locked',
+    not_acceptable: 'Not Acceptable',
+    legal: 'Unavailable For Legal Reasons',
+    not_implemented: 'Not Implemented',
+    unknown: 'Error',
+  })
+})
