@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- An error with a less common status, such as 423, gets the standard title of that status, such as `Locked`. It used to get `Error`.
+
 ## 0.2.0-beta.2
 
 The fixes of 0.1.4 for `npm i wayux@next`. Please update if your middleware reads `c.path`. Most apps need no change. Look at your routes if you use `*`, or if a fixed route such as `/users/@me` stands next to `/users/:name`.
@@ -39,10 +45,6 @@ Please update if your middleware reads `c.path`. Most apps need no change. Look 
 - A path that servers can read in two ways gives a 400, such as one with a `..` segment that the client left in. On Node a `#` in the URL does too. Browsers and `fetch` only send one when the URL has a `%` that is not encoded, such as `/100%/a b`.
 - Two routes that only differ in encoding, such as `/a@b` and `/a%40b`, count as the same route. The app does not start with both.
 - Bun: a request without a `Host` header keeps its path and query.
-
-### Fixed
-
-- An error with a less common status, such as 423, gets the standard title of that status, such as `Locked`. It used to get `Error`.
 
 ## 0.1.3
 
